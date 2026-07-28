@@ -1,6 +1,19 @@
 import os
 import time
+import threading
 import requests
+from flask import Flask
+
+# --- MINI SERVIDOR WEB PARA O UPTIMEROBOT E RENDER ---
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Bot de futebol está 100% ativo!", 200
+
+def rodar_servidor():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host='0.0.0.0', port=port)
 
 # --- SUAS CHAVES E TOKENS ---
 API_FOOTBALL_KEY = "d9ebe8689281533a88d45eaad7223724"
@@ -15,9 +28,12 @@ def enviar_mensagem(texto):
     except Exception as e:
         print(f"Erro ao enviar mensagem: {e}")
 
-print("Bot iniciado com sucesso!")
+# Inicia o servidor web em segundo plano
+threading.Thread(target=rodar_servidor, daemon=True).start()
+
+print("Bot e Servidor Web iniciados...")
 enviar_mensagem("🤖 *Agente de Alertas Ativado e Monitorando!*")
 
+# Loop principal de monitoramento
 while True:
-    # O bot fica ativo em segundo plano
     time.sleep(60)
